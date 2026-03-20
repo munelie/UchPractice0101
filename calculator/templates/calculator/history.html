@@ -1,0 +1,62 @@
+{% extends 'calculator/base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-10 offset-md-1">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4>История расчетов</h4>
+            </div>
+            <div class="card-body">
+                {% if calculations %}
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Название</th>
+                            <th>Период</th>
+                            <th>Доходы</th>
+                            <th>Расходы</th>
+                            <th>Рекомендация</th>
+                            <th>Избранное</th>
+                            <th>Действия</th>
+                        </thead>
+                    <tbody>
+                        {% for calc in calculations %}
+                        <tr>
+                            <td>{{ calc.created_at|date:"d.m.Y H:i" }}</td>
+                            <td>{{ calc.name }}</td>
+                            <td>{{ calc.get_period_display }}</td>
+                            <td>{{ calc.income|floatformat:2 }} руб.</td>
+                            <td>{{ calc.expenses|floatformat:2 }} руб.</td>
+                            <td>
+                                {% if calc.result.recommended == 'usn6' %}УСН 6%{% endif %}
+                                {% if calc.result.recommended == 'usn15' %}УСН 15%{% endif %}
+                                {% if calc.result.recommended == 'osn' %}ОСН{% endif %}
+                            </td>
+                            <td>
+                                {% if calc.is_favorite %}
+                                    <span class="badge bg-warning">⭐</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'calculation_detail' calc.id %}" class="btn btn-sm btn-info">Просмотр</a>
+                                <a href="{% url 'delete_calculation' calc.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Удалить расчет?')">Удалить</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-center">У вас пока нет сохраненных расчетов</p>
+                <div class="text-center">
+                    <a href="{% url 'calculator' %}" class="btn btn-primary">Сделать первый расчет</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'calculator/base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 offset-md-3">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4>Редактирование пользователя: {{ edit_user.username }}</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Имя пользователя</label>
+                        <input type="text" class="form-control" value="{{ edit_user.username }}" disabled>
+                        <small class="text-muted">Имя пользователя нельзя изменить</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="first_name" class="form-label">Имя</label>
+                        <input type="text" name="first_name" class="form-control" id="first_name" value="{{ edit_user.first_name }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="last_name" class="form-label">Фамилия</label>
+                        <input type="text" name="last_name" class="form-control" id="last_name" value="{{ edit_user.last_name }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" id="email" value="{{ edit_user.email }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Новый пароль (оставьте пустым, чтобы не менять)</label>
+                        <input type="password" name="password" class="form-control" id="password">
+                        <small class="text-muted">Минимум 6 символов</small>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" name="is_admin" class="form-check-input" id="is_admin" {% if edit_user.is_superuser %}checked{% endif %}>
+                        <label class="form-check-label" for="is_admin">Администратор</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Сохранить изменения</button>
+                </form>
+                <div class="mt-3">
+                    <a href="{% url 'manage_users' %}" class="btn btn-secondary w-100">Назад</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

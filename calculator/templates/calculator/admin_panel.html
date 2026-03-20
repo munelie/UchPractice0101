@@ -1,0 +1,26 @@
+{% extends 'calculator/base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h4>Панель администратора</h4>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    <a href="{% url 'manage_users' %}" class="list-group-item list-group-item-action">
+                        <strong>👥 Управление пользователями</strong> - просмотр, создание, редактирование, удаление
+                    </a>
+                    <a href="{% url 'system_settings' %}" class="list-group-item list-group-item-action">
+                        <strong>⚙️ Настройки системы</strong> - налоговые ставки, лимиты
+                    </a>
+                    <a href="{% url 'audit_logs' %}" class="list-group-item list-group-item-action">
+                        <strong>📋 Журнал действий</strong> - просмотр логов пользователей
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

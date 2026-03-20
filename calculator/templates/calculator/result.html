@@ -1,0 +1,112 @@
+{% extends 'calculator/base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4>Результаты расчета: {{ calculation.name }}</h4>
+            </div>
+            <div class="card-body">
+                <p><strong>Период:</strong> {{ calculation.get_period_display }}</p>
+                <p><strong>Доходы:</strong> {{ calculation.income|floatformat:2 }} руб.</p>
+                <p><strong>Расходы:</strong> {{ calculation.expenses|floatformat:2 }} руб.</p>
+                
+                <h5 class="mt-4">Результаты по режимам:</h5>
+                <table class="table table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Режим</th>
+                            <th>Сумма налога</th>
+                            <th>Налоговая нагрузка</th>
+                            <th>Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr {% if recommended == 'usn6' %}class="table-success"{% endif %}>
+                            <td>УСН 6%</td>
+                            <td>{{ usn6|floatformat:2 }} руб.</td>
+                            <td>{{ burden_usn6|floatformat:2 }}%</td>
+                            <td>{% if recommended == 'usn6' %}✓ Рекомендуется{% endif %}</td>
+                        </tr>
+                        <tr {% if recommended == 'usn15' %}class="table-success"{% endif %}>
+                            <td>УСН 15%</td>
+                            <td>{{ usn15|floatformat:2 }} руб.</td>
+                            <td>{{ burden_usn15|floatformat:2 }}%</td>
+                            <td>{% if recommended == 'usn15' %}✓ Рекомендуется{% endif %}</td>
+                        </tr>
+                        <tr {% if recommended == 'osn' %}class="table-success"{% endif %}>
+                            <td>ОСН (НДС + прибыль)</td>
+                            <td>{{ osn_total|floatformat:2 }} руб.</td>
+                            <td>{{ burden_osn|floatformat:2 }}%</td>
+                            <td>{% if recommended == 'osn' %}✓ Рекомендуется{% endif %}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                {% if recommended == 'osn' %}
+                <div class="mt-3">
+                    <p><strong>Детали ОСН:</strong></p>
+                    <ul>
+                        <li>НДС (20%): {{ nds|floatformat:2 }} руб.</li>
+                        <li>Налог на прибыль (20%): {{ profit_tax|floatformat:2 }} руб.</li>
+                    </ul>
+                </div>
+                {% endif %}
+                
+                <div class="mt-4">
+                    <canvas id="taxChart" width="400" height="200"></canvas>
+                </div>
+                
+                <div class="mt-4 d-flex justify-content-between">
+                    <div>
+                        <a href="{% url 'calculator' %}" class="btn btn-primary">Новый расчет</a>
+                        <a href="{% url 'history' %}" class="btn btn-secondary">История</a>
+                    </div>
+                    <div>
+                        <a href="{% url 'export_pdf' calculation.id %}" class="btn btn-danger">PDF</a>
+                        <a href="{% url 'export_excel' calculation.id %}" class="btn btn-success">Excel</a>
+                        {% if not calculation.is_favorite %}
+                            <a href="{% url 'add_favorite' calculation.id %}" class="btn btn-warning">В избранное</a>
+                        {% else %}
+                            <a href="{% url 'remove_favorite' calculation.id %}" class="btn btn-secondary">Из избранного</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ctx = document.getElementById('taxChart').getContext('2d');
+    const taxChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['УСН 6%', 'УСН 15%', 'ОСН'],
+            datasets: [{
+                label: 'Сумма налога (руб)',
+                data: [{{ usn6|floatformat:0 }}, {{ usn15|floatformat:0 }}, {{ osn_total|floatformat:0 }}],
+                backgroundColor: [
+                    'rgba(54, 162, 235, 0.5)',
+                    'rgba(255, 206, 86, 0.5)',
+                    'rgba(255, 99, 132, 0.5)'
+                ],
+                borderColor: [
+                    'rgba(54, 162, 235, 1)',
+                    'rgba(255, 206, 86, 1)',
+                    'rgba(255, 99, 132, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
